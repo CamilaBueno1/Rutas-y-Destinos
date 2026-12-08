@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'destinations.dart';
 
 void main() => runApp(const MyApp());
 
@@ -7,151 +9,254 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const String appTitle = 'Flutter layout demo';
     return MaterialApp(
-      title: appTitle,
-      home: Scaffold(
-        appBar: AppBar(title: const Text(appTitle)),
-        body: const SingleChildScrollView(
-          child: Column(
-            children: [
-              ImageSection(image: 'images/lake.jpg'),
-              TitleSection(
-                name: 'Oeschinen Lake Campground',
-                location: 'Kandersteg, Switzerland',
-              ),
-              ButtonSection(),
-              TextSection(
-                description:
-                    'Lake Oeschinen lies at the foot of the Blüemlisalp in the '
-                    'Bernese Alps. Situated 1,578 meters above sea level, it '
-                    'is one of the larger Alpine Lakes. A gondola ride from '
-                    'Kandersteg, followed by a half-hour walk through pastures '
-                    'and pine forest, leads you to the lake, which warms to 20 '
-                    'degrees Celsius in the summer. Activities enjoyed here '
-                    'include rowing, and riding the summer toboggan run.',
-              ),
-            ],
-          ),
+      title: 'Sitios turísticos',
+      home: const DestinationCatalog(),
+    );
+  }
+}
+
+class DestinationCatalog extends StatefulWidget {
+  const DestinationCatalog({super.key});
+
+  @override
+  State<DestinationCatalog> createState() => _DestinationCatalogState();
+}
+
+class _DestinationCatalogState extends State<DestinationCatalog> {
+  final _favorites = ValueNotifier<Set<String>>({'oeschinen'});
+  int _selectedTab = 0;
+
+  void _toggleFavorite(String id) {
+    final favorites = {..._favorites.value};
+    if (!favorites.remove(id)) {
+      favorites.add(id);
+    }
+    _favorites.value = favorites;
+  }
+
+  void _showDestination(Destination destination) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => ValueListenableBuilder<Set<String>>(
+        valueListenable: _favorites,
+        builder: (context, favorites, child) => DestinationDialog(
+          destination: destination,
+          isFavorite: favorites.contains(destination.id),
+          onToggleFavorite: () => _toggleFavorite(destination.id),
         ),
       ),
     );
   }
-}
-
-class ImageSection extends StatelessWidget {
-  const ImageSection({super.key, required this.image});
-
-  final String image;
 
   @override
-  Widget build(BuildContext context) {
-    return Image.asset(image, width: 600, height: 240, fit: BoxFit.cover);
+  void dispose() {
+    _favorites.dispose();
+    super.dispose();
   }
-}
-
-class TitleSection extends StatelessWidget {
-  const TitleSection({super.key, required this.name, required this.location});
-
-  final String name;
-  final String location;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Row(
-        children: [
-          Expanded(
-            /*1*/
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                /*2*/
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                Text(location, style: TextStyle(color: Colors.grey[500])),
-              ],
-            ),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Sitios turísticos')),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedTab,
+        onTap: (index) => setState(() => _selectedTab = index),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.explore), label: 'Explorar'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.bookmarks_outlined),
+            label: 'Favoritos',
           ),
-          /*3*/
-          Icon(Icons.star, color: Colors.red[500]),
-          const Text('41'),
         ],
+      ),
+      body: ValueListenableBuilder<Set<String>>(
+        valueListenable: _favorites,
+        builder: (context, favorites, child) {
+          final visibleDestinations = _selectedTab == 0
+              ? destinations
+              : destinations
+                    .where((site) => favorites.contains(site.id))
+                    .toList();
+          if (visibleDestinations.isEmpty) {
+            return const Center(child: Text('Aún no tienes sitios favoritos.'));
+          }
+          return ListView.builder(
+            key: PageStorageKey(_selectedTab),
+            padding: const EdgeInsets.all(16),
+            itemCount: visibleDestinations.length + (_selectedTab == 0 ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (index == visibleDestinations.length) {
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(child: ParentWidget()),
+                );
+              }
+              final site = visibleDestinations[index];
+              return Card(
+                key: ValueKey(site.id),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    if (site.id == 'oeschinen')
+                      Image.asset(
+                        'images/lake.jpg',
+                        width: double.infinity,
+                        height: 180,
+                        fit: BoxFit.cover,
+                      ),
+                    ListTile(
+                      title: Text(site.name),
+                      subtitle: Text(site.location),
+                      onTap: () => _showDestination(site),
+                      trailing: FavoriteWidget(
+                        isFavorite: favorites.contains(site.id),
+                        count: site.favoriteCount,
+                        onPressed: () => _toggleFavorite(site.id),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
 }
 
-class ButtonSection extends StatelessWidget {
-  const ButtonSection({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = Theme.of(context).primaryColor;
-    return SizedBox(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          ButtonWithText(color: color, icon: Icons.call, label: 'CALL'),
-          ButtonWithText(color: color, icon: Icons.near_me, label: 'ROUTE'),
-          ButtonWithText(color: color, icon: Icons.share, label: 'SHARE'),
-        ],
-      ),
-    );
-  }
-}
-
-class ButtonWithText extends StatelessWidget {
-  const ButtonWithText({
+class FavoriteWidget extends StatelessWidget {
+  const FavoriteWidget({
     super.key,
-    required this.color,
-    required this.icon,
-    required this.label,
+    required this.isFavorite,
+    required this.count,
+    required this.onPressed,
   });
 
-  final Color color;
-  final IconData icon;
-  final String label;
+  final bool isFavorite;
+  final int count;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, color: color),
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
-              color: color,
-            ),
-          ),
+        IconButton(
+          tooltip: isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos',
+          icon: Icon(isFavorite ? Icons.star : Icons.star_border),
+          color: Theme.of(context).colorScheme.primary,
+          onPressed: onPressed,
+        ),
+        Text('${count + (isFavorite ? 1 : 0)}'),
+      ],
+    );
+  }
+}
+
+class DestinationDialog extends StatelessWidget {
+  const DestinationDialog({
+    super.key,
+    required this.destination,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+  });
+
+  final Destination destination;
+  final bool isFavorite;
+  final VoidCallback onToggleFavorite;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      title: Text(destination.name),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(destination.location),
+          const SizedBox(height: 16),
+          Text(destination.description),
+          const SizedBox(height: 16),
+          Text('Qué hacer', style: Theme.of(context).textTheme.titleSmall),
+          Text(destination.activity),
+        ],
+      ),
+      actions: [
+        FavoriteWidget(
+          isFavorite: isFavorite,
+          count: destination.favoriteCount,
+          onPressed: onToggleFavorite,
+        ),
+        IconButton(
+          tooltip: 'Cerrar detalle',
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ],
     );
   }
 }
 
-class TextSection extends StatelessWidget {
-  const TextSection({super.key, required this.description});
+// ParentWidget manages the state for TapboxB.
 
-  final String description;
+//------------------------ ParentWidget --------------------------------
+
+class ParentWidget extends StatefulWidget {
+  const ParentWidget({super.key});
+
+  @override
+  State<ParentWidget> createState() => _ParentWidgetState();
+}
+
+class _ParentWidgetState extends State<ParentWidget> {
+  bool _active = false;
+
+  void _handleTapboxChanged(bool newValue) {
+    setState(() {
+      _active = newValue;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Text(description, softWrap: true),
+    return SizedBox(
+      child: TapboxB(active: _active, onChanged: _handleTapboxChanged),
+    );
+  }
+}
+
+//------------------------- TapboxB ----------------------------------
+
+class TapboxB extends StatelessWidget {
+  const TapboxB({super.key, this.active = false, required this.onChanged});
+
+  final bool active;
+  final ValueChanged<bool> onChanged;
+
+  void _handleTap() {
+    onChanged(!active);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _handleTap,
+      child: Container(
+        width: 200,
+        height: 200,
+        decoration: BoxDecoration(
+          color: active ? Colors.lightGreen[700] : Colors.grey[600],
+        ),
+        child: Center(
+          child: Text(
+            active ? 'Active' : 'Inactive',
+            style: const TextStyle(fontSize: 32, color: Colors.white),
+          ),
+        ),
+      ),
     );
   }
 }
