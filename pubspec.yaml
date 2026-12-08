@@ -31,6 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  url_launcher: ^6.3.3
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -59,6 +60,15 @@ flutter:
   uses-material-design: true
   assets:
     - images/lake.jpg
+    - images/quito.jpg
+    - images/quilotoa.jpg
+    - images/mitad.jpg
+    - images/banos.jpg
+    - images/cotopaxi.jpg
+    - images/tortuga.jpg
+    - images/cajas.jpg
+    - images/san_rafael.jpg
+    - images/cuenca.jpg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

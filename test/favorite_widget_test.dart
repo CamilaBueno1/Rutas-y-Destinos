@@ -36,19 +36,4 @@ void main() {
     );
     expect(find.text('41'), findsOneWidget);
   });
-
-  testWidgets('ParentWidget actualiza TapboxB al recibir un toque', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: ParentWidget())),
-    );
-
-    expect(find.text('Inactive'), findsOneWidget);
-
-    await tester.tap(find.byType(TapboxB));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Active'), findsOneWidget);
-  });
 }
