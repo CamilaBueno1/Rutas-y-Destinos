@@ -9,10 +9,21 @@ void main() {
     final lake = find.byKey(const ValueKey('oeschinen'));
 
     expect(
+      find.descendant(of: lake, matching: find.byIcon(Icons.star_border)),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: lake, matching: find.text('0')), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: lake, matching: find.byType(IconButton)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
       find.descendant(of: lake, matching: find.byIcon(Icons.star)),
       findsOneWidget,
     );
-    expect(find.text('41'), findsOneWidget);
+    expect(find.descendant(of: lake, matching: find.text('1')), findsOneWidget);
 
     await tester.tap(
       find.descendant(of: lake, matching: find.byType(IconButton)),
@@ -23,17 +34,6 @@ void main() {
       find.descendant(of: lake, matching: find.byIcon(Icons.star_border)),
       findsOneWidget,
     );
-    expect(find.text('40'), findsOneWidget);
-
-    await tester.tap(
-      find.descendant(of: lake, matching: find.byType(IconButton)),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      find.descendant(of: lake, matching: find.byIcon(Icons.star)),
-      findsOneWidget,
-    );
-    expect(find.text('41'), findsOneWidget);
+    expect(find.descendant(of: lake, matching: find.text('0')), findsOneWidget);
   });
 }

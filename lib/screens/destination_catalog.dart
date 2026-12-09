@@ -80,42 +80,51 @@ class _DestinationCatalogState extends State<DestinationCatalog> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(
-          height: 66,
-          backgroundColor: claySurface,
-          indicatorColor: const Color(0xFFF2DFD2),
-          iconTheme: WidgetStateProperty.resolveWith(
-            (states) => IconThemeData(
-              color: states.contains(WidgetState.selected)
-                  ? terracotta
-                  : const Color(0xFF79695D),
+      extendBody: true,
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: GlassPanel(
+          radius: 28,
+          child: NavigationBarTheme(
+            data: NavigationBarThemeData(
+              height: 64,
+              backgroundColor: Colors.transparent,
+              indicatorColor: const Color(0xB8F2CDB8),
+              iconTheme: WidgetStateProperty.resolveWith(
+                (states) => IconThemeData(
+                  color: states.contains(WidgetState.selected)
+                      ? terracotta
+                      : const Color(0xFF79695D),
+                  size: 23,
+                ),
+              ),
+              labelTextStyle: WidgetStateProperty.resolveWith(
+                (states) => TextStyle(
+                  color: states.contains(WidgetState.selected)
+                      ? darkTerracotta
+                      : const Color(0xFF66574D),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            child: NavigationBar(
+              selectedIndex: _showFavorites ? 1 : 0,
+              onDestinationSelected: _selectTab,
+              backgroundColor: Colors.transparent,
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.explore_outlined),
+                  selectedIcon: Icon(Icons.explore),
+                  label: 'Explorar',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.favorite_border),
+                  selectedIcon: Icon(Icons.favorite),
+                  label: 'Favoritos',
+                ),
+              ],
             ),
           ),
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => TextStyle(
-              color: states.contains(WidgetState.selected)
-                  ? darkTerracotta
-                  : const Color(0xFF66574D),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        child: NavigationBar(
-          selectedIndex: _showFavorites ? 1 : 0,
-          onDestinationSelected: _selectTab,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.explore_outlined),
-              selectedIcon: Icon(Icons.explore),
-              label: 'Explorar',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.favorite_border),
-              selectedIcon: Icon(Icons.favorite),
-              label: 'Favoritos',
-            ),
-          ],
         ),
       ),
       body: DecoratedBox(
@@ -203,14 +212,44 @@ class _DestinationCatalogState extends State<DestinationCatalog> {
                             )
                           : Align(
                               alignment: AlignmentDirectional.centerStart,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  'Rutas y Destinos',
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Rutas y Destinos',
+                                    style: theme.textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.7,
+                                      foreground: Paint()
+                                        ..shader =
+                                            const LinearGradient(
+                                              colors: [
+                                                darkTerracotta,
+                                                terracotta,
+                                                darkTerracotta,
+                                              ],
+                                            ).createShader(
+                                              const Rect.fromLTWH(
+                                                0,
+                                                0,
+                                                210,
+                                                36,
+                                              ),
+                                            ),
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Encuentra tu próximo lugar',
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: const Color(0xFF74675D),
+                                          letterSpacing: 0.2,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ],
                               ),
                             ),
                     ),

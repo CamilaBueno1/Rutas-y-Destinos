@@ -8,18 +8,8 @@ import 'package:flutter_application_1/main.dart';
 void main() {
   test('el catálogo incluye diez sitios y sus contadores iniciales', () {
     expect(destinations.map((site) => site.id).toSet(), hasLength(10));
-    expect(destinations.map((site) => site.initialFavorites), [
-      41,
-      0,
-      74,
-      58,
-      63,
-      52,
-      92,
-      47,
-      39,
-      61,
-    ]);
+    expect(destinations.map((site) => site.initialFavorites), everyElement(0));
+    expect(destinations.every((site) => !site.isFavorited), isTrue);
     for (final site in destinations) {
       expect(site.description, isNotEmpty);
       expect(site.activity, isNotEmpty);
@@ -30,16 +20,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const MyApp());
-    expect(find.text('41'), findsOneWidget);
-
-    await tester.tap(
+    expect(
       find.descendant(
         of: find.byKey(const ValueKey('oeschinen')),
-        matching: find.byTooltip('Quitar de favoritos'),
+        matching: find.text('0'),
       ),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-    expect(find.text('40'), findsOneWidget);
 
     await tester.tap(
       find.descendant(
@@ -48,7 +35,28 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('41'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('oeschinen')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('oeschinen')),
+        matching: find.byTooltip('Quitar de favoritos'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('oeschinen')),
+        matching: find.text('0'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('cada sitio conserva su estado al cambiar de pestaña', (
@@ -76,8 +84,8 @@ void main() {
 
     await tester.tap(find.text('Favoritos'));
     await tester.pumpAndSettle();
-    expect(find.text('Mis Favoritos (10)'), findsOneWidget);
-    expect(find.text('Lago Oeschinen'), findsOneWidget);
+    expect(find.text('Mis Favoritos (1)'), findsOneWidget);
+    expect(find.text('Centro Histórico de Quito'), findsOneWidget);
     final removeQuito = find.descendant(
       of: quito,
       matching: find.byTooltip('Quitar de favoritos'),
@@ -91,7 +99,7 @@ void main() {
     await tester.tap(removeQuito);
     await tester.pumpAndSettle();
     expect(quito, findsNothing);
-    expect(find.text('Mis Favoritos (9)'), findsOneWidget);
+    expect(find.text('Mis Favoritos (0)'), findsOneWidget);
   });
 
   testWidgets('las dos pestañas aplican sus categorías', (tester) async {
@@ -108,11 +116,13 @@ void main() {
     expect(find.byTooltip('Abrir favoritos'), findsNothing);
     await tester.tap(find.text('Favoritos'));
     await tester.pumpAndSettle();
-    expect(find.text('Lagos (3)'), findsOneWidget);
-    await tester.tap(find.text('Cascadas (2)'));
+    expect(find.text('Mis Favoritos (0)'), findsOneWidget);
+    expect(find.text('Aún no tienes sitios favoritos.'), findsOneWidget);
+    await tester.tap(find.text('Explorar'));
     await tester.pumpAndSettle();
-    expect(find.text('Cascada Pailón del Diablo'), findsOneWidget);
-    expect(find.text('Lago Oeschinen'), findsNothing);
+    await tester.tap(find.text('Senderos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lago Oeschinen'), findsOneWidget);
   });
 
   testWidgets(
@@ -177,18 +187,18 @@ void main() {
     await tester.tap(
       find.descendant(
         of: dialog,
-        matching: find.byTooltip('Quitar de favoritos'),
+        matching: find.byTooltip('Agregar a favoritos'),
       ),
     );
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: dialog, matching: find.text('40')),
+      find.descendant(of: dialog, matching: find.text('1')),
       findsOneWidget,
     );
 
     await tester.tap(find.byTooltip('Cerrar detalle'));
     await tester.pumpAndSettle();
     expect(dialog, findsNothing);
-    expect(find.text('40'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
   });
 }

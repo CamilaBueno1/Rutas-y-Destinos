@@ -10,7 +10,7 @@ class TouristPlace {
     required this.description,
     required this.activity,
     this.initialFavorites = 0,
-    this.isFavorited = true,
+    this.isFavorited = false,
     this.phone,
   });
 
@@ -39,7 +39,6 @@ const List<TouristPlace> destinations = [
         'Un lago alpino rodeado por las montañas del Oberland bernés. '
         'Desde Kandersteg se puede subir en teleférico y continuar a pie hasta el lago.',
     activity: 'Recorre el sendero desde la estación superior hasta la orilla.',
-    initialFavorites: 41,
     phone: '+41336751118',
   ),
   TouristPlace(
@@ -52,7 +51,6 @@ const List<TouristPlace> destinations = [
         'Plazas, iglesias y calles coloniales en el casco histórico de Quito. '
         'La Plaza Grande conecta varios edificios emblemáticos del centro.',
     activity: 'Camina desde la Plaza Grande hasta la iglesia de San Francisco.',
-    isFavorited: false,
   ),
   TouristPlace(
     id: 'quilotoa',
@@ -64,7 +62,6 @@ const List<TouristPlace> destinations = [
         'El agua ocupa el cráter de un volcán de los Andes ecuatorianos. '
         'El mirador ofrece una vista amplia de la laguna y sus paredes rocosas.',
     activity: 'Visita el mirador del cráter o recorre parte de su borde.',
-    initialFavorites: 74,
   ),
   TouristPlace(
     id: 'mitad',
@@ -76,7 +73,6 @@ const List<TouristPlace> destinations = [
         'El conjunto de San Antonio de Pichincha reúne el monumento a la Mitad del Mundo '
         'y espacios dedicados a la historia de las mediciones geográficas.',
     activity: 'Recorre la plaza y visita las exposiciones del monumento.',
-    initialFavorites: 58,
   ),
   TouristPlace(
     id: 'banos',
@@ -88,7 +84,6 @@ const List<TouristPlace> destinations = [
         'La cascada cae en una garganta rocosa del río Verde, en la Ruta de las Cascadas. '
         'Los senderos del sector ofrecen vistas desde distintos ángulos.',
     activity: 'Observa la cascada desde los miradores señalizados.',
-    initialFavorites: 63,
   ),
   TouristPlace(
     id: 'cotopaxi',
@@ -101,7 +96,6 @@ const List<TouristPlace> destinations = [
         'La laguna de Limpiopungo se encuentra dentro del parque.',
     activity:
         'Recorre el sendero de Limpiopungo y observa las aves de la laguna.',
-    initialFavorites: 52,
   ),
   TouristPlace(
     id: 'tortuga',
@@ -113,7 +107,6 @@ const List<TouristPlace> destinations = [
         'Una playa de arena blanca comunicada con Puerto Ayora por un sendero. '
         'En la costa se pueden observar iguanas marinas y aves.',
     activity: 'Camina hasta Playa Mansa siguiendo la señalización.',
-    initialFavorites: 92,
   ),
   TouristPlace(
     id: 'cajas',
@@ -125,7 +118,6 @@ const List<TouristPlace> destinations = [
         'Humedales y lagunas de origen glaciar se extienden por el páramo '
         'al oeste de Cuenca. La laguna Toreadora es uno de sus puntos de acceso.',
     activity: 'Explora los alrededores de la laguna Toreadora.',
-    initialFavorites: 47,
   ),
   TouristPlace(
     id: 'san_rafael',
@@ -137,7 +129,6 @@ const List<TouristPlace> destinations = [
         'La cascada San Rafael se encontraba en el río Coca y desapareció en 2020. '
         'La fotografía es histórica y muestra la caída de agua antes del colapso.',
     activity: 'Consulta el registro histórico para conocer cómo cambió el paisaje del río Coca.',
-    initialFavorites: 39,
   ),
   TouristPlace(
     id: 'cuenca',
@@ -149,6 +140,5 @@ const List<TouristPlace> destinations = [
         'El centro reúne casas patrimoniales, mercados y plazas. '
         'Las cúpulas azules de la Catedral Nueva sobresalen junto al parque Calderón.',
     activity: 'Pasea por el parque Calderón y baja al río Tomebamba.',
-    initialFavorites: 61,
   ),
 ];

@@ -27,7 +27,7 @@ class DestinationDialog extends StatelessWidget {
         radius: 28,
         child: ScaffoldMessenger(
           child: Scaffold(
-            backgroundColor: const Color(0x31FFFDF8),
+            backgroundColor: const Color(0x85FFFDF8),
             body: SafeArea(
               top: false,
               child: Column(

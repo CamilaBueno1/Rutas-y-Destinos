@@ -17,11 +17,17 @@ class GlassPanel extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: corners,
         boxShadow: const [
-          BoxShadow(color: clayShadow, blurRadius: 18, offset: Offset(2, 7)),
+          BoxShadow(
+            color: liquidShadow,
+            blurRadius: 24,
+            spreadRadius: -4,
+            offset: Offset(4, 10),
+          ),
           BoxShadow(
             color: Color(0xBFFFFFFF),
-            blurRadius: 10,
-            offset: Offset(-3, -3),
+            blurRadius: 14,
+            spreadRadius: -6,
+            offset: Offset(-5, -5),
           ),
         ],
       ),
